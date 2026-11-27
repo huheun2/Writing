@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "WritingRecord": {
+      "title": "WritingRecord",
+      "description": "A student's saved 5-step writing session including topics, level, hints used, first draft, final rewrite, and learning note.",
+      "type": "object",
+      "properties": {
+        "studentUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the student who created the record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Display name of the student.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "studentEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the student.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "date": {
+          "type": "string",
+          "description": "ISO date string when the writing record was saved.",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of record creation."
+        },
+        "topics": {
+          "type": "array",
+          "description": "One or two chosen topic titles for the story."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Scaffolding level (1, 2, or 3)."
+        },
+        "hintsUsedCount": {
+          "type": "integer",
+          "description": "Number of AI hints opened during the writing session."
+        },
+        "hintsUsedLevels": {
+          "type": "array",
+          "description": "Labels of the hint levels used during the session."
+        },
+        "firstDraft": {
+          "type": "string",
+          "description": "Student's initial draft written in Step 2.",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "finalText": {
+          "type": "string",
+          "description": "Student's revised final paragraph written in Step 4.",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "studentNote": {
+          "type": "string",
+          "description": "Student's personal reflection note added in Step 5.",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "studentUid",
+        "studentName",
+        "studentEmail",
+        "date",
+        "createdAt",
+        "topics",
+        "level",
+        "hintsUsedCount",
+        "hintsUsedLevels",
+        "firstDraft",
+        "finalText",
+        "studentNote"
+      ]
+    }
+  },
+  "firestore": {
+    "/writingRecords/{recordId}": {
+      "schema": {
+        "$ref": "#/entities/WritingRecord"
+      },
+      "description": "Stores student writing records. Students can create and read only their own records; the designated teacher email can read all records read-only."
+    }
+  }
+}

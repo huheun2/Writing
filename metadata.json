@@ -1,0 +1,6 @@
+{
+  "name": "Writing Essence",
+  "description": "A step-by-step English writing coach app for High School (Grade 10, CEFR B1) students with elicitation feedback, adaptive scaffolding levels, Korean support, and learning records.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

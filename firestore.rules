@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isTeacher() {
+      return isEmailVerified() && request.auth.token.email == 'huheun2@gmail.com';
+    }
+
+    function isValidTopics(topics) {
+      return topics is list
+        && topics.size() >= 1
+        && topics.size() <= 2
+        && topics[0] is string
+        && topics[0].size() >= 1
+        && topics[0].size() <= 80
+        && (topics.size() == 1 || (topics[1] is string && topics[1].size() >= 1 && topics[1].size() <= 80));
+    }
+
+    function isValidHintsList(hints) {
+      return hints is list
+        && hints.size() <= 10
+        && (hints.size() == 0 || (hints[0] is string && hints[0].size() >= 1 && hints[0].size() <= 80));
+    }
+
+    function isValidWritingRecord(data) {
+      return data.keys().hasAll([
+          'studentUid',
+          'studentName',
+          'studentEmail',
+          'date',
+          'createdAt',
+          'topics',
+          'level',
+          'hintsUsedCount',
+          'hintsUsedLevels',
+          'firstDraft',
+          'finalText',
+          'studentNote'
+        ])
+        && data.keys().hasOnly([
+          'studentUid',
+          'studentName',
+          'studentEmail',
+          'date',
+          'createdAt',
+          'topics',
+          'level',
+          'hintsUsedCount',
+          'hintsUsedLevels',
+          'firstDraft',
+          'finalText',
+          'studentNote'
+        ])
+        && isValidId(data.studentUid)
+        && data.studentUid == request.auth.uid
+        && data.studentName is string
+        && data.studentName.size() >= 1
+        && data.studentName.size() <= 80
+        && data.studentEmail is string
+        && data.studentEmail.size() >= 3
+        && data.studentEmail.size() <= 120
+        && data.studentEmail == request.auth.token.email
+        && data.date is string
+        && data.date.size() >= 10
+        && data.date.size() <= 40
+        && data.createdAt == request.time
+        && isValidTopics(data.topics)
+        && data.level is int
+        && data.level >= 1
+        && data.level <= 3
+        && data.hintsUsedCount is int
+        && data.hintsUsedCount >= 0
+        && data.hintsUsedCount <= 20
+        && isValidHintsList(data.hintsUsedLevels)
+        && data.firstDraft is string
+        && data.firstDraft.size() >= 1
+        && data.firstDraft.size() <= 3000
+        && data.finalText is string
+        && data.finalText.size() >= 1
+        && data.finalText.size() <= 3000
+        && data.studentNote is string
+        && data.studentNote.size() <= 500;
+    }
+
+    match /writingRecords/{recordId} {
+      allow get: if isEmailVerified()
+        && isValidId(recordId)
+        && (existing().studentUid == request.auth.uid || isTeacher());
+
+      allow list: if isEmailVerified()
+        && (resource.data.studentUid == request.auth.uid || isTeacher());
+
+      allow create: if isEmailVerified()
+        && isValidId(recordId)
+        && isValidWritingRecord(incoming());
+
+      allow update: if false;
+      allow delete: if false;
+    }
+  }
+}
